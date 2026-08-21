@@ -23,7 +23,9 @@ host). Everything runs client-side.
 index.html     markup / layout
 styles.css     styling
 app.js         all form logic (in-memory state only — no localStorage)
-catalog.js     EDITABLE product catalog + optional store list
+admin.html     Catalog Manager — CSV upload for products + stores
+admin.js       CSV parsing, diff preview, catalog.js generation
+catalog.js     GENERATED product catalog + store list (see Catalog Manager)
 ```
 
 ## What it does
@@ -46,20 +48,61 @@ catalog.js     EDITABLE product catalog + optional store list
   **Download CSV**, **Copy summary**, and **Open email draft** (`mailto:` with the
   summary prefilled; attach the JSON/CSV).
 
-## Maintaining the catalog (1–2x / year refresh)
+## Maintaining the catalog — the Catalog Manager
 
-Edit **`catalog.js`** — no other code changes needed.
+Open **`admin.html`** (linked from the form's footer as "Manage catalog"). No code
+editing required.
 
-- Add a product: insert a new `"Name",` line (keep alphabetical).
-- Discontinue: delete or comment out the line.
-- Save the file as **UTF-8** so accented names render correctly
-  (Crème, Gelée, Minéral, L'obsidienne).
+1. Upload a CSV of products, stores, or both. Whichever you skip keeps its current
+   list.
+2. Check the preview — it reports exactly what would be **added** and **removed**,
+   plus any blank rows skipped, duplicates merged, and markets derived.
+3. Click **Download catalog.js** and publish that file (commit + push; Pages
+   rebuilds in ~1 minute).
 
-### Store / market list (optional)
+**Nothing changes on the live form until the downloaded file is published.** This is
+a static site with no database, so the page cannot save on its own — it regenerates
+`catalog.js` for you instead of making someone hand-edit an array.
 
-The source PDF had no store list. To turn the **Store Market / Number** field into
-a dropdown, populate `window.STORE_LIST` at the top of `catalog.js`. Left empty,
-the field stays free-text (with autocomplete from any list you add).
+### CSV shapes
+
+**Products** — one per row. An optional header (`product`, `name`, `item`, `sku`,
+`description`) is recognised and skipped; extra columns are ignored.
+
+```
+product
+Abroad
+Emerald - DHA Bronzer
+L'OBS Optimizing DHA Bronzer
+```
+
+**Stores** — either a single column of store codes, or `store` + `market` columns.
+The market is what groups the dropdown; with a single column, `AUS`/`BOI`/`SAT`/`SLC`
+prefixes are mapped to Austin / Boise / San Antonio / Salt Lake City automatically.
+
+```
+store,market
+AUS001,Austin
+BOI003,Boise
+SLC012,Salt Lake City
+```
+
+Quoted fields, embedded commas, CRLF, and a UTF-8 BOM are all handled. Accented
+names (Crème, Gelée, Minéral, L'obsidienne) survive as long as the CSV is saved as
+UTF-8.
+
+**Read the removal count before publishing.** A file that produces "238 to remove"
+means the upload replaced the catalog rather than extending it — the preview is
+there to catch exactly that.
+
+### Store dropdown
+
+`window.STORE_LIST` in `catalog.js` drives both the **Store Market / Number** field
+and the transfer **From**/**To** pickers, so a submission cannot name a store that
+does not exist. The seed list holds the 42 stores transcribed from the labor
+workbook's roster (AUS ×15, BOI ×7, SAT ×7, SLC ×13) — **confirm it matches the
+stores that actually submit adjustments.** If the list is emptied, both controls
+fall back to free text so the form keeps working.
 
 ## Data model (export)
 
@@ -110,7 +153,9 @@ SunLync transaction-type names before wiring any automation** (spec §8).
 - **SunLync bulk-load feasibility unknown.** The clean export is the prerequisite
   regardless; auto-apply is a follow-on once feasibility is confirmed.
 - **Transaction-type list** needs verification against SunLync.
-- **Store/market list** to be supplied (see above).
+- ~~Store/market list to be supplied~~ — DONE: 42 stores seeded from the labor
+  workbook roster and maintainable via the Catalog Manager. Still needs confirming
+  against the stores that actually submit adjustments.
 - **Notation enforcement** is now required in this form — historically it was
   loose. Flagged as a small process change, not silently imposed.
 - **Aggregation / shrink view** across all 38–40 store submissions is a later step;

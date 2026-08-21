@@ -1,11 +1,15 @@
 /*
  * Lone Star Tan — Month-End Inventory Adjustment Form
- * PRODUCT CATALOG (editable data file)
+ * PRODUCT CATALOG + STORE LIST (editable data file)
  * ------------------------------------------------------------------
- * This is the seed catalog transcribed from EOM_ADJ_FORM_2026.pdf (~270 SKUs).
- * Corporate refreshes the product mix roughly 1–2x/year. To update the catalog,
- * edit the PRODUCTS array below — no code changes elsewhere are required.
+ * ⚠️ YOU DO NOT NEED TO EDIT THIS FILE BY HAND.
  *
+ * Open **admin.html** (the Catalog Manager), upload a CSV of products and/or
+ * stores, check the preview, and download the regenerated catalog.js. That is
+ * the intended monthly/seasonal update path — see admin.html for the CSV shapes
+ * and the one deploy step that follows.
+ *
+ * Hand-editing still works if you prefer:
  *   - Add a product:      add a new "..." line, keep alphabetical order.
  *   - Discontinue:        delete the line (or comment it out).
  *   - Watch encoding:     accented names (Crème, Gelée, Minéral, L'obsidienne)
@@ -13,16 +17,62 @@
  *
  * The trailing "OTHER (NAME)" row from the PDF is intentionally NOT included
  * here — write-in products are handled by the form's "Add write-in" feature.
- *
- * STORES (optional): populate to turn the Store Market/Number field into a
- * dropdown. Leave empty to keep it as a free-text input. The store/market list
- * was not in the source PDF — supply the real list here when available.
  */
 
+/* STORES — drives the Store Market/Number dropdown and the transfer From/To
+ * pickers. Entries may be a plain string ("AUS001") or an object with a market
+ * so the dropdown groups by market.
+ *
+ * ⚠️ SOURCE: transcribed from the store roster in "PBT Labor 2026.xlsx"
+ * (AUGUST tab), which is the labor-tracking roster — 42 stores. Confirm it
+ * matches the stores that actually submit month-end adjustments before rollout;
+ * a store could be missing, closed, or numbered differently here.
+ *
+ * Leave this array empty to fall back to a free-text store field.
+ */
 window.STORE_LIST = [
-  // "Market A - 101",
-  // "Market A - 102",
-  // "Market B - 201",
+  { code: "AUS001", market: "Austin" },
+  { code: "AUS002", market: "Austin" },
+  { code: "AUS003", market: "Austin" },
+  { code: "AUS005", market: "Austin" },
+  { code: "AUS007", market: "Austin" },
+  { code: "AUS008", market: "Austin" },
+  { code: "AUS009", market: "Austin" },
+  { code: "AUS010", market: "Austin" },
+  { code: "AUS011", market: "Austin" },
+  { code: "AUS012", market: "Austin" },
+  { code: "AUS013", market: "Austin" },
+  { code: "AUS014", market: "Austin" },
+  { code: "AUS015", market: "Austin" },
+  { code: "AUS016", market: "Austin" },
+  { code: "AUS017", market: "Austin" },
+  { code: "BOI001", market: "Boise" },
+  { code: "BOI002", market: "Boise" },
+  { code: "BOI003", market: "Boise" },
+  { code: "BOI004", market: "Boise" },
+  { code: "BOI005", market: "Boise" },
+  { code: "BOI006", market: "Boise" },
+  { code: "BOI007", market: "Boise" },
+  { code: "SAT001", market: "San Antonio" },
+  { code: "SAT002", market: "San Antonio" },
+  { code: "SAT003", market: "San Antonio" },
+  { code: "SAT004", market: "San Antonio" },
+  { code: "SAT005", market: "San Antonio" },
+  { code: "SAT006", market: "San Antonio" },
+  { code: "SAT007", market: "San Antonio" },
+  { code: "SLC001", market: "Salt Lake City" },
+  { code: "SLC002", market: "Salt Lake City" },
+  { code: "SLC004", market: "Salt Lake City" },
+  { code: "SLC006", market: "Salt Lake City" },
+  { code: "SLC007", market: "Salt Lake City" },
+  { code: "SLC008", market: "Salt Lake City" },
+  { code: "SLC009", market: "Salt Lake City" },
+  { code: "SLC010", market: "Salt Lake City" },
+  { code: "SLC011", market: "Salt Lake City" },
+  { code: "SLC012", market: "Salt Lake City" },
+  { code: "SLC013", market: "Salt Lake City" },
+  { code: "SLC014", market: "Salt Lake City" },
+  { code: "SLC015", market: "Salt Lake City" },
 ];
 
 window.PRODUCT_CATALOG = [

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lone Star Tan — Catalog Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="brand">
+          <span class="brand-mark">LST</span>
+          <div class="brand-text">
+            <h1>Catalog Manager</h1>
+            <p class="subtitle">Update the product list and store list from a CSV</p>
+          </div>
+        </div>
+        <div class="due-pill"><a href="index.html" style="color:inherit">← Back to the form</a></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2 class="card-title">How this works</h2>
+        <ol class="steps">
+          <li>Upload a CSV of products, stores, or both. Anything you skip keeps its current list.</li>
+          <li>Check the preview — it shows exactly what would be added and removed.</li>
+          <li>Click <strong>Download catalog.js</strong> and send that file to Bryce to publish.</li>
+        </ol>
+        <p class="card-help" style="margin-bottom:0">
+          <strong>Nothing changes on the live form until the downloaded file is published.</strong>
+          This page has no way to save on its own — the form is a static site with no
+          database, so the regenerated <code>catalog.js</code> has to replace the old one.
+          Publishing takes about a minute.
+        </p>
+      </section>
+
+      <!-- ============ PRODUCTS ============ -->
+      <section class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">Products</h2>
+          <span class="counter" id="prodCurrent">—</span>
+        </div>
+        <p class="card-help">
+          One product per row. A header row is optional — <code>product</code>,
+          <code>name</code>, <code>item</code>, <code>sku</code>, or
+          <code>description</code> is recognised and skipped. Extra columns are ignored.
+        </p>
+        <pre class="code-sample">product
+Abroad
+Emerald - DHA Bronzer
+L'OBS Optimizing DHA Bronzer</pre>
+
+        <div class="drop" id="prodDrop">
+          <input type="file" id="prodFile" accept=".csv,.txt,text/csv" hidden />
+          <button type="button" class="btn btn-secondary" id="prodBtn">Choose products CSV</button>
+          <span class="drop-hint">or drag the file here</span>
+        </div>
+        <div id="prodResult" class="upload-result" hidden></div>
+      </section>
+
+      <!-- ============ STORES ============ -->
+      <section class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">Stores</h2>
+          <span class="counter" id="storeCurrent">—</span>
+        </div>
+        <p class="card-help">
+          One store per row. Either a single column of store codes, or a
+          <code>store</code> column plus a <code>market</code> column — the market is
+          what groups the dropdown. With one column, <code>AUS</code>/<code>BOI</code>/<code>SAT</code>/<code>SLC</code>
+          prefixes are mapped to their markets automatically.
+        </p>
+        <pre class="code-sample">store,market
+AUS001,Austin
+BOI003,Boise
+SLC012,Salt Lake City</pre>
+
+        <div class="drop" id="storeDrop">
+          <input type="file" id="storeFile" accept=".csv,.txt,text/csv" hidden />
+          <button type="button" class="btn btn-secondary" id="storeBtn">Choose stores CSV</button>
+          <span class="drop-hint">or drag the file here</span>
+        </div>
+        <div id="storeResult" class="upload-result" hidden></div>
+      </section>
+
+      <!-- ============ OUTPUT ============ -->
+      <section class="card">
+        <h2 class="card-title">Review &amp; download</h2>
+        <div id="pending" class="empty-state">Upload a products or stores CSV to begin.</div>
+        <div id="readyBox" hidden>
+          <div id="readySummary" class="notice-banner"></div>
+          <div class="actions" style="margin-top:14px">
+            <div class="actions-left">
+              <button type="button" class="btn btn-secondary" id="copyBtn">Copy file contents</button>
+              <button type="button" class="btn btn-ghost" id="resetBtn">Start over</button>
+            </div>
+            <div class="actions-right">
+              <button type="button" class="btn btn-primary" id="downloadBtn">Download catalog.js</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>Lone Star Tan · Product &amp; Inventory · Reconciliation workstream</span>
+      <span><a href="index.html">Back to the form</a></span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="catalog.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

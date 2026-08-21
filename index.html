@@ -36,8 +36,9 @@
 
           <label class="field">
             <span class="label-text">Store Market / Number <em>*</em></span>
-            <input type="text" id="store" list="storeList" placeholder="e.g. Market + store #" />
-            <datalist id="storeList"></datalist>
+            <select id="store">
+              <option value="">Select your store…</option>
+            </select>
             <span class="err" data-err="store"></span>
           </label>
 
@@ -100,7 +101,7 @@
 
     <footer class="foot">
       <span>Lone Star Tan · Product &amp; Inventory · Reconciliation workstream</span>
-      <span id="catalogMeta"></span>
+      <span><span id="catalogMeta"></span> · <a href="admin.html">Manage catalog</a></span>
     </footer>
   </div>
 
