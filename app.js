@@ -29,6 +29,58 @@
     return "";
   }
 
+  // ---- Store list helpers ---------------------------------------------
+  // STORE_LIST entries may be a plain string ("AUS001") or { code, market }.
+  function storeCode(s) { return typeof s === "string" ? s : (s && s.code) || ""; }
+  function storeMarket(s) { return (s && typeof s === "object" && s.market) ? s.market : ""; }
+
+  /* Builds a store <select>, grouped by market when markets are present.
+   * With no store list configured the control degrades to a free-text input so
+   * the form still works — an empty or bad stores CSV must not block a store. */
+  function fillStoreSelect(sel, placeholderText) {
+    if (!sel) return null;
+    if (!STORES.length) return degradeToText(sel, "e.g. Market + store #");
+
+    sel.innerHTML = "";
+    var ph = document.createElement("option");
+    ph.value = "";
+    ph.textContent = placeholderText;
+    sel.appendChild(ph);
+
+    var groups = {};       // market -> optgroup, in first-seen order
+    STORES.forEach(function (s) {
+      var code = storeCode(s);
+      if (!code) return;
+      var mkt = storeMarket(s);
+      var parent = sel;
+      if (mkt) {
+        if (!groups[mkt]) {
+          groups[mkt] = document.createElement("optgroup");
+          groups[mkt].label = mkt;
+          sel.appendChild(groups[mkt]);
+        }
+        parent = groups[mkt];
+      }
+      var o = document.createElement("option");
+      o.value = code;
+      o.textContent = code;
+      parent.appendChild(o);
+    });
+    return sel;
+  }
+
+  // Swap a <select> for a text <input> carrying the same id/value.
+  function degradeToText(sel, placeholderText) {
+    if (sel.tagName === "INPUT") return sel;
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.id = sel.id;
+    inp.placeholder = placeholderText;
+    inp.value = sel.value || "";
+    sel.parentNode.replaceChild(inp, sel);
+    return inp;
+  }
+
   // ---- State -----------------------------------------------------------
   var lines = []; // { id, product, isWriteIn, adjustment(str), notation, transferFrom, transferTo, note }
   var seq = 1;
@@ -52,17 +104,11 @@
     $("date").value = toISODate(today);
     updateLateHint();
 
-    // Stores -> datalist (optional).
-    if (STORES.length) {
-      var dl = $("storeList");
-      STORES.forEach(function (s) {
-        var o = document.createElement("option");
-        o.value = s;
-        dl.appendChild(o);
-      });
-    }
+    // Stores -> dropdown. Falls back to a free-text field if the list is empty.
+    fillStoreSelect($("store"), "Select your store…");
 
-    $("catalogMeta").textContent = CATALOG.length + " catalog SKUs loaded";
+    $("catalogMeta").textContent =
+      CATALOG.length + " products · " + STORES.length + " stores";
 
     wireEvents();
     render();
@@ -327,8 +373,8 @@
 
     // Conditional transfer fields
     if (l.notation === "Transferred") {
-      grid.appendChild(fieldWrap("Transfer FROM *", textField(l, "transferFrom", "From store/market")));
-      grid.appendChild(fieldWrap("Transfer TO *", textField(l, "transferTo", "To store/market")));
+      grid.appendChild(fieldWrap("Transfer FROM *", storeField(l, "transferFrom", "From store…")));
+      grid.appendChild(fieldWrap("Transfer TO *", storeField(l, "transferTo", "To store…")));
     }
 
     row.appendChild(grid);
@@ -360,6 +406,20 @@
     f.appendChild(s);
     f.appendChild(control);
     return f;
+  }
+
+  /* Transfer From/To use the same store list as the header field, so a transfer
+   * cannot name a store that does not exist. Falls back to free text when no
+   * store list is configured. */
+  function storeField(l, key, placeholder) {
+    if (!STORES.length) return textField(l, key, placeholder);
+    var sel = document.createElement("select");
+    sel.dataset.field = key;
+    sel.dataset.row = l.id;
+    fillStoreSelect(sel, placeholder);
+    sel.value = l[key] || "";
+    sel.addEventListener("change", function () { l[key] = sel.value; });
+    return sel;
   }
 
   function textField(l, key, placeholder) {

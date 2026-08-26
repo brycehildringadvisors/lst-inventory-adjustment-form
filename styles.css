@@ -226,6 +226,47 @@ table.summary td.qty { text-align: center; font-variant-numeric: tabular-nums; f
 }
 .problem-banner ul { margin: 6px 0 0; padding-left: 18px; }
 
+/* ---------- Catalog Manager (admin.html) ---------- */
+.steps { margin: 0 0 14px; padding-left: 20px; color: var(--ink-soft); font-size: 13.5px; }
+.steps li { margin-bottom: 5px; }
+.card-help code, .steps code {
+  background: var(--bg); border: 1px solid var(--line);
+  padding: 0 4px; border-radius: 4px; font-size: 12.5px;
+}
+.code-sample {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px 12px; font-size: 12.5px; overflow-x: auto; margin: 0 0 14px;
+  color: var(--ink-soft);
+}
+.drop {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  border: 1px dashed var(--line-strong); border-radius: 10px;
+  padding: 16px; background: #fcfdfe;
+}
+.drop.drag { border-color: var(--primary); background: #eef4ff; }
+.drop-hint { color: var(--ink-faint); font-size: 13px; }
+
+.upload-result { margin-top: 14px; font-size: 13.5px; }
+.upload-result .ok { color: var(--pos); font-weight: 650; }
+.upload-result .bad { color: var(--danger); font-weight: 650; }
+
+details.diff { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+details.diff summary {
+  cursor: pointer; font-size: 12.5px; font-weight: 650; color: var(--ink-soft);
+}
+details.diff ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+details.diff li { margin-bottom: 2px; }
+details.diff.add li { color: var(--pos); }
+details.diff.rm li { color: var(--neg); }
+details.diff.note li { color: var(--ink-soft); }
+
+.notice-banner {
+  background: #fbf3df; border: 1px solid #ecd9a6; color: var(--brand-deep);
+  border-radius: 8px; padding: 10px 12px; font-size: 13.5px;
+}
+
+.foot a, .due-pill a { color: inherit; }
+
 /* ---------- Toast ---------- */
 .toast {
   position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
